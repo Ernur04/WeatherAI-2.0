@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ru" data-page-title-key="title-favorites">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WeatherAI 2.0 — Избранное и история</title>
+    <meta name="description" content="Избранные города и история поиска WeatherAI 2.0." data-i18n-meta="meta-favorites">
+    <link rel="canonical" href="https://ernur04.github.io/WeatherAI-2.0/pages/favorites.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="WeatherAI 2.0">
+    <meta property="og:title" content="WeatherAI 2.0 — Избранное и история" data-i18n-meta="title-favorites">
+    <meta property="og:description" content="Избранные города и история поиска WeatherAI 2.0." data-i18n-meta="meta-favorites">
+    <meta property="og:image" content="https://ernur04.github.io/WeatherAI-2.0/img/logo.png">
+    <meta property="og:url" content="https://ernur04.github.io/WeatherAI-2.0/pages/favorites.html">
+    <meta name="theme-color" content="#1e62b5">
+    <meta name="robots" content="index, follow">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="icon" href="../img/logo.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+        integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+        crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/favorites.css">
+    <script>
+        (function () {
+            document.documentElement.setAttribute('data-theme', localStorage.getItem('weatherai-theme') || 'light');
+            const lang = localStorage.getItem('weatherai-lang') || 'ru';
+            document.documentElement.lang = lang;
+            if (lang !== 'ru') document.documentElement.classList.add('i18n-loading');
+        })();
+    </script>
+</head>
+<body>
+    <header class="header">
+        <div class="header-container">
+            <a href="../index.html" class="logo" aria-label="WeatherAI 2.0 Главная" data-i18n-aria="aria-home">
+                <div class="logo-icon-wrapper"><img src="../img/logo.png" alt="" class="logo-image"></div>
+                <div class="logo-text">
+                    <span class="brand-text">Weather</span><span class="brand-highlight">AI</span>
+                    <span class="brand-badge">2.0</span>
+                </div>
+            </a>
+            <div class="header-controls">
+                <button id="theme-toggle" class="header-btn" aria-label="Переключить тему" data-i18n-aria="aria-theme">
+                    <i class="fa-solid fa-moon theme-icon-dark"></i>
+                    <i class="fa-solid fa-sun theme-icon-light d-none"></i>
+                </button>
+                <div class="lang-picker-wrapper">
+                    <button id="lang-toggle" class="lang-btn" type="button" aria-label="Выбор языка" data-i18n-aria="aria-lang" aria-expanded="false">
+                        <i class="fa-solid fa-globe lang-icon"></i>
+                        <span id="current-lang" class="lang-label">Русский</span>
+                    </button>
+                    <ul id="lang-dropdown" class="lang-dropdown" role="listbox" aria-label="Выбор языка" data-i18n-aria="aria-lang">
+                        <li><button type="button" class="lang-option active" data-lang="ru" role="option" aria-selected="true">Русский</button></li>
+                        <li><button type="button" class="lang-option" data-lang="kk" role="option" aria-selected="false">Қазақша</button></li>
+                        <li><button type="button" class="lang-option" data-lang="en" role="option" aria-selected="false">English</button></li>
+                    </ul>
+                </div>
+                <div class="header-menu-container">
+                    <button id="menu-toggle" class="header-btn" aria-label="Открыть меню" data-i18n-aria="aria-menu">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <div id="menu-dropdown" class="menu-dropdown">
+                        <ul class="mobile-menu-list">
+                            <li><a href="../index.html"><i class="fa-solid fa-cloud-sun"></i> <span data-i18n="menu-main">Погода</span></a></li>
+                            <li><a href="map.html"><i class="fa-solid fa-map-location-dot"></i> <span data-i18n="menu-map">Карта погоды</span></a></li>
+                            <li><a href="cities-countries.html"><i class="fa-solid fa-city"></i> <span data-i18n="menu-cities">Города и страны</span></a></li>
+                            <li><a href="favorites.html" class="active"><i class="fa-solid fa-star"></i> <span data-i18n="menu-favorites">Избранное и история</span></a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <section class="favorites-page" aria-labelledby="favorites-page-title">
+            <header class="favorites-heading">
+                <h1 id="favorites-page-title" class="hero-title" data-i18n="favorites-page-title">Избранное и история</h1>
+                <p class="hero-subtitle" data-i18n="favorites-page-subtitle">Быстрый доступ к сохранённым и недавно просмотренным городам.</p>
+            </header>
+            <div class="favorites-tabs" role="tablist">
+                <button type="button" class="favorites-tab active" id="tab-favorites" data-tab="favorites" role="tab" aria-selected="true" data-i18n="favorites-tab">Избранное</button>
+                <button type="button" class="favorites-tab" id="tab-history" data-tab="history" role="tab" aria-selected="false" data-i18n="history-tab">История</button>
+            </div>
+            <div class="favorites-toolbar">
+                <span id="favorites-count" aria-live="polite"></span>
+                <button type="button" id="favorites-clear" class="favorites-clear-btn d-none" data-i18n="history-clear">Очистить историю</button>
+            </div>
+            <div id="favorites-grid" class="favorites-grid" role="tabpanel" aria-labelledby="tab-favorites"></div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-bottom">
+                <p>© 2026 WeatherAI 2.0</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/i18n.js"></script>
+    <script src="../js/main.js"></script>
+    <script src="../js/back-to-top.js"></script>
+    <script src="../js/favorites.js"></script>
+</body>
+</html>

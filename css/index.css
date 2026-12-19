@@ -551,6 +551,33 @@
     gap: 16px;
 }
 
+.weather-favorite-btn {
+    width: 42px;
+    height: 42px;
+    margin-left: auto;
+    border: 1.5px solid var(--border-dropdown);
+    border-radius: 50%;
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 42px;
+    transition: color var(--transition), border-color var(--transition), background-color var(--transition), transform var(--transition);
+}
+
+.weather-favorite-btn:hover,
+.weather-favorite-btn.active {
+    color: #f59e0b;
+    border-color: #f59e0b;
+    background: rgba(245, 158, 11, 0.1);
+}
+
+.weather-favorite-btn.active i {
+    font-weight: 900;
+}
+
 .weather-city {
     font-size: 1.65rem;
     font-weight: 700;

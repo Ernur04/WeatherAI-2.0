@@ -1,4 +1,4 @@
-const CACHE_NAME = 'weatherai-static-v3';
+const CACHE_NAME = 'weatherai-static-v4';
 const EXTERNAL_CACHE_NAME = 'weatherai-external-v1';
 const APP_SHELL = [
   './',
@@ -8,11 +8,13 @@ const APP_SHELL = [
   './pages/cities-countries.html',
   './pages/about.html',
   './pages/privacy.html',
+  './pages/favorites.html',
   './css/styles.css',
   './css/index.css',
   './css/map.css',
   './css/cities.css',
   './css/info-pages.css',
+  './css/favorites.css',
   './js/i18n.js',
   './js/config.js',
   './js/map-tiles.js',
@@ -25,6 +27,7 @@ const APP_SHELL = [
   './js/weather-map.js',
   './js/map-page.js',
   './js/cities.js',
+  './js/favorites.js',
   './locales/ru.json',
   './locales/kk.json',
   './locales/en.json',
