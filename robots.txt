@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ernur04.github.io/WeatherAI-2.0/sitemap.xml
