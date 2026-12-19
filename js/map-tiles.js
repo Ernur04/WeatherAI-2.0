@@ -41,13 +41,13 @@
 
     function resolveProvider() {
         const config = (window.WEATHERAI_CONFIG && window.WEATHERAI_CONFIG.mapTiles) || {};
-        const name = String(config.provider || 'carto').toLowerCase();
+        const name = String(config.provider || 'openstreetmap').toLowerCase();
         const apiKey = String(config.apiKey || '').trim();
         const provider = PROVIDERS[name];
 
         if (!provider) {
-            warnOnce(`Неизвестный провайдер карты «${name}», используется CARTO.`);
-            return { name: 'carto', provider: PROVIDERS.carto, apiKey: '' };
+            warnOnce(`Неизвестный провайдер карты «${name}», используется OpenStreetMap.`);
+            return { name: 'openstreetmap', provider: PROVIDERS.openstreetmap, apiKey: '' };
         }
         if (provider.requiresKey && !apiKey) {
             warnOnce(`Для провайдера «${name}» не указан apiKey (js/config.js), используется OpenStreetMap.`);

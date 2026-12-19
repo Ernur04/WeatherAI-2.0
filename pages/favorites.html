@@ -102,11 +102,72 @@
 
     <footer class="footer">
         <div class="footer-container">
+            <div class="footer-top">
+                <div class="footer-brand">
+                    <a href="../index.html" class="logo footer-logo" aria-label="WeatherAI 2.0 Главная" data-i18n-aria="aria-home">
+                        <div class="logo-icon-wrapper">
+                            <img src="../img/logo.png" alt="" class="logo-image">
+                        </div>
+                        <div class="logo-text">
+                            <span class="brand-text">Weather</span><span class="brand-highlight">AI</span>
+                            <span class="brand-badge">2.0</span>
+                        </div>
+                    </a>
+                    <p class="footer-desc" data-i18n="footer-desc">Умный прогноз погоды и AI-анализ для планирования вашего дня.</p>
+                </div>
+
+                <nav class="footer-nav" aria-label="Навигация в подвале" data-i18n-aria="aria-footer-nav">
+                    <h3 class="footer-heading" data-i18n="footer-sections">Разделы</h3>
+                    <ul class="footer-links">
+                        <li><a href="../index.html" data-i18n="menu-main">Погода</a></li>
+                        <li><a href="map.html" data-i18n="menu-map">Карта погоды</a></li>
+                        <li><a href="cities-countries.html" data-i18n="menu-cities">Города и страны</a></li>
+                        <li><a href="favorites.html" data-i18n="menu-favorites">Избранное и история</a></li>
+                    </ul>
+                </nav>
+
+                <div class="footer-nav" aria-label="Правовая информация и о проекте" data-i18n-aria="aria-footer-info">
+                    <h3 class="footer-heading" data-i18n="footer-info">Информация</h3>
+                    <ul class="footer-links">
+                        <li><a href="about.html" data-i18n="footer-about">О проекте</a></li>
+                        <li><a href="privacy.html" data-i18n="footer-privacy">Конфиденциальность</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-info">
+                    <h3 class="footer-heading" data-i18n="footer-tools">Возможности</h3>
+                    <ul class="footer-links">
+                        <li><a href="../index.html" data-i18n="footer-search">Поиск по городу</a></li>
+                        <li><a href="map.html" data-i18n="footer-radar">Интерактивная карта</a></li>
+                        <li><a href="cities-countries.html" data-i18n="footer-cities">Каталог городов</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-nav" aria-label="Социальные сети и контакты" data-i18n-aria="aria-footer-social">
+                    <h3 class="footer-heading" data-i18n="footer-social">Соцсети</h3>
+                    <ul class="footer-links">
+                        <li><a href="https://github.com/Ernur04" target="_blank" rel="noopener noreferrer" data-i18n="footer-github"><i class="fa-brands fa-github" aria-hidden="true"></i> GitHub</a></li>
+                        <li><a href="https://t.me/god2075" target="_blank" rel="noopener noreferrer" data-i18n="footer-telegram"><i class="fa-brands fa-telegram" aria-hidden="true"></i> Telegram</a></li>
+                    </ul>
+                </div>
+            </div>
+
             <div class="footer-bottom">
-                <p>© 2026 WeatherAI 2.0</p>
+                <p class="footer-copy">
+                    &copy; 2026 WeatherAI 2.0. <span data-i18n="footer-rights">Все права защищены.</span>
+                </p>
+                <p class="footer-note">
+                    <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+                    <span data-i18n="footer-powered">Актуальные метеоданные и AI-аналитика</span>
+                </p>
             </div>
         </div>
     </footer>
+
+    <button id="back-to-top" class="back-to-top" type="button" aria-hidden="true" tabindex="-1">
+        <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
+        <span class="visually-hidden" data-i18n="back-to-top">Наверх</span>
+    </button>
 
     <script src="../js/i18n.js"></script>
     <script src="../js/main.js"></script>
