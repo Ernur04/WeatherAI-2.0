@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru" data-page-title-key="title-privacy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Политика конфиденциальности — WeatherAI 2.0</title>
+    <meta name="description" content="Политика конфиденциальности сервиса WeatherAI 2.0: данные местоположения, избранные города и локальное хранение." data-i18n-meta="meta-privacy">
+    <link rel="canonical" href="https://YOUR-DOMAIN/pages/privacy.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="WeatherAI 2.0">
+    <meta property="og:title" content="Политика конфиденциальности — WeatherAI 2.0" data-i18n-meta="title-privacy">
+    <meta property="og:description" content="Политика конфиденциальности сервиса WeatherAI 2.0: данные местоположения, избранные города и локальное хранение." data-i18n-meta="meta-privacy">
+    <meta property="og:image" content="https://YOUR-DOMAIN/img/logo.png">
+    <meta property="og:url" content="https://YOUR-DOMAIN/pages/privacy.html">
+    <meta property="og:locale" content="ru_RU">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Политика конфиденциальности — WeatherAI 2.0" data-i18n-meta="title-privacy">
+    <meta name="twitter:description" content="Политика конфиденциальности сервиса WeatherAI 2.0: данные местоположения, избранные города и локальное хранение." data-i18n-meta="meta-privacy">
+    <meta name="twitter:image" content="https://YOUR-DOMAIN/img/logo.png">
+    <link rel="manifest" href="../manifest.json">
+    <meta name="theme-color" content="#1e62b5">
+    <link rel="icon" href="../img/logo.png" type="image/png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+        crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/info-pages.css">
+    <script>
+        document.documentElement.setAttribute('data-theme', localStorage.getItem('weatherai-theme') || 'light');
+        document.documentElement.lang = localStorage.getItem('weatherai-lang') || 'ru';
+    </script>
+</head>
+<body>
+    <header class="header">
+        <div class="header-container">
+            <a href="../index.html" class="logo" aria-label="WeatherAI 2.0 Главная" data-i18n-aria="aria-home">
+                <div class="logo-icon-wrapper"><img src="../img/logo.png" alt="" class="logo-image"></div>
+                <div class="logo-text"><span class="brand-text">Weather</span><span class="brand-highlight">AI</span><span class="brand-badge">2.0</span></div>
+            </a>
+            <div class="header-controls">
+                <button id="theme-toggle" class="header-btn" type="button" aria-label="Переключить тему" data-i18n-aria="aria-theme" title="Переключить тему" data-i18n-title="aria-theme">
+                    <i class="fa-solid fa-moon theme-icon-dark"></i><i class="fa-solid fa-sun theme-icon-light d-none"></i>
+                </button>
+                <div class="lang-picker-wrapper">
+                    <button id="lang-toggle" class="lang-btn" type="button" aria-label="Выбор языка" aria-expanded="false" aria-haspopup="listbox" data-i18n-aria="aria-lang">
+                        <i class="fa-solid fa-globe lang-icon"></i>
+                        <span id="current-lang" class="lang-label">Русский</span>
+                    </button>
+                    <ul id="lang-dropdown" class="lang-dropdown" role="listbox" aria-label="Выбор языка" data-i18n-aria="aria-lang">
+                        <li><button type="button" class="lang-option active" data-lang="ru" role="option" aria-selected="true">Русский</button></li>
+                        <li><button type="button" class="lang-option" data-lang="kk" role="option" aria-selected="false">Қазақша</button></li>
+                        <li><button type="button" class="lang-option" data-lang="en" role="option" aria-selected="false">English</button></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content info-page">
+        <div class="info-hero">
+            <span class="info-hero-kicker"><i class="fa-solid fa-shield-halved"></i> <span data-i18n="privacy-kicker">Конфиденциальность</span></span>
+            <h1 data-i18n="privacy-title">Политика конфиденциальности</h1>
+            <p data-i18n="privacy-intro">Кратко о том, какие данные используются сервисом и как они сохраняются в браузере.</p>
+        </div>
+
+        <div class="info-layout">
+            <article class="info-card">
+                <section id="privacy-basic" class="info-section">
+                    <h2><i class="fa-solid fa-user-shield"></i> <span data-i18n="privacy-basic-title">Какие данные используются</span></h2>
+                    <p data-i18n="privacy-basic-text">WeatherAI 2.0 не создаёт аккаунт и не собирает имя, адрес электронной почты или пароль.</p>
+                </section>
+                <section id="privacy-location" class="info-section">
+                    <h2><i class="fa-solid fa-location-crosshairs"></i> <span data-i18n="privacy-location-title">Местоположение</span></h2>
+                    <p data-i18n="privacy-location-text">Доступ к местоположению запрашивается только после действия пользователя. Координаты передаются поставщикам погодного API для получения прогноза для выбранной точки.</p>
+                </section>
+                <section id="privacy-storage" class="info-section">
+                    <h2><i class="fa-solid fa-hard-drive"></i> <span data-i18n="privacy-storage-title">Локальное хранение</span></h2>
+                    <p data-i18n="privacy-storage-text">Язык, тема, избранные города и история поиска сохраняются в локальном хранилище браузера.</p>
+                    <ul>
+                        <li data-i18n="privacy-storage-li1">Данные остаются на устройстве пользователя.</li>
+                        <li data-i18n="privacy-storage-li2">Очистка данных сайта удаляет язык, тему, избранное и историю.</li>
+                        <li data-i18n="privacy-storage-li3">Сайт не использует отдельный серверный профиль пользователя.</li>
+                    </ul>
+                </section>
+                <section id="privacy-third-party" class="info-section">
+                    <h2><i class="fa-solid fa-arrow-right-arrow-left"></i> <span data-i18n="privacy-third-title">Внешние сервисы</span></h2>
+                    <p data-i18n="privacy-third-text">Погодные и картографические запросы обрабатываются Open-Meteo, RainViewer, OpenStreetMap и CARTO. Для таких запросов технические данные передаются поставщикам API.</p>
+                </section>
+                <section id="privacy-contact" class="info-section">
+                    <h2><i class="fa-solid fa-envelope"></i> <span data-i18n="privacy-contact-title">Контакты</span></h2>
+                    <p><span data-i18n="privacy-contact-text">Вопросы о конфиденциальности можно направить владельцу размещённого экземпляра сервиса.</span> <a href="../index.html" data-i18n="privacy-home-link">Вернуться на главную страницу</a>.</p>
+                </section>
+            </article>
+
+            <aside class="info-aside">
+                <p class="info-aside-title" data-i18n="privacy-aside-title">Разделы политики</p>
+                <nav aria-label="Навигация по разделам" data-i18n-aria="privacy-aside-aria">
+                    <a href="#privacy-basic" data-i18n="privacy-aside-basic">Данные пользователя</a>
+                    <a href="#privacy-location" data-i18n="privacy-location-title">Местоположение</a>
+                    <a href="#privacy-storage" data-i18n="privacy-storage-title">Локальное хранение</a>
+                    <a href="#privacy-third-party" data-i18n="privacy-third-title">Внешние сервисы</a>
+                    <a href="#privacy-contact" data-i18n="privacy-contact-title">Контакты</a>
+                </nav>
+            </aside>
+        </div>
+    </main>
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-top">
+                <div class="footer-brand">
+                    <a href="../index.html" class="logo footer-logo" aria-label="WeatherAI 2.0 Главная" data-i18n-aria="aria-home">
+                        <div class="logo-icon-wrapper"><img src="../img/logo.png" alt="" class="logo-image"></div>
+                        <div class="logo-text"><span class="brand-text">Weather</span><span class="brand-highlight">AI</span><span class="brand-badge">2.0</span></div>
+                    </a>
+                    <p class="footer-desc" data-i18n="footer-desc">Умный прогноз погоды и AI-анализ для планирования вашего дня.</p>
+                </div>
+                <nav class="footer-nav" aria-label="Навигация в подвале" data-i18n-aria="aria-footer-nav">
+                    <h3 class="footer-heading" data-i18n="footer-sections">Разделы</h3>
+                    <ul class="footer-links">
+                        <li><a href="../index.html" data-i18n="menu-main">Погода</a></li>
+                        <li><a href="map.html" data-i18n="menu-map">Карта погоды</a></li>
+                        <li><a href="cities-countries.html" data-i18n="menu-cities">Города и страны</a></li>
+                    </ul>
+                </nav>
+                <div class="footer-nav" aria-label="Правовая информация и о проекте" data-i18n-aria="aria-footer-info">
+                    <h3 class="footer-heading" data-i18n="footer-info">Информация</h3>
+                    <ul class="footer-links">
+                        <li><a href="about.html" data-i18n="footer-about">О проекте</a></li>
+                        <li><a href="privacy.html" data-i18n="footer-privacy">Конфиденциальность</a></li>
+                    </ul>
+                </div>
+                <div class="footer-info">
+                    <h3 class="footer-heading" data-i18n="footer-tools">Возможности</h3>
+                    <ul class="footer-links">
+                        <li><a href="../index.html" data-i18n="footer-search">Поиск по городу</a></li>
+                        <li><a href="map.html" data-i18n="footer-radar">Интерактивная карта</a></li>
+                        <li><a href="cities-countries.html" data-i18n="footer-cities">Каталог городов</a></li>
+                    </ul>
+                </div>
+                <div class="footer-nav" aria-label="Социальные сети и контакты" data-i18n-aria="aria-footer-social">
+                    <h3 class="footer-heading" data-i18n="footer-social">Соцсети</h3>
+                    <ul class="footer-links">
+                        <li><a href="https://github.com/Ernur04" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github" aria-hidden="true"></i> GitHub</a></li>
+                        <li><a href="https://t.me/god2075" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-telegram" aria-hidden="true"></i> Telegram</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 WeatherAI 2.0. <span data-i18n="footer-rights">Все права защищены.</span></p>
+                <p><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> <span data-i18n="footer-powered">Актуальные метеоданные и AI-аналитика</span></p>
+            </div>
+        </div>
+    </footer>
+    <script src="../js/i18n.js"></script>
+    <script src="../js/main.js"></script>
+</body>
+</html>

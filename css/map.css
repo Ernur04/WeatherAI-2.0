@@ -1,0 +1,232 @@
+.weather-map-heading {
+    max-width: 860px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.weather-map-heading .hero-subtitle {
+    margin: 12px auto 26px;
+}
+
+.map-toolbar,
+.map-city-shortcuts {
+    margin-top: 20px;
+    padding: 18px;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-dropdown);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+}
+
+.map-toolbar {
+    display: grid;
+    grid-template-columns: minmax(240px, 0.8fr) minmax(0, 1.2fr);
+    align-items: end;
+    gap: 20px;
+}
+
+.map-search-form {
+    display: flex;
+    gap: 10px;
+}
+
+.map-city-input {
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    padding: 0 14px;
+    border: 1.5px solid var(--border-header);
+    border-radius: var(--radius-control);
+    background-color: var(--bg-control);
+    color: var(--text-primary);
+    font-size: 0.95rem;
+}
+
+.map-city-input:focus {
+    outline: none;
+    border-color: var(--border-control);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.map-search-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex: 0 0 auto;
+    min-height: 44px;
+}
+
+.map-control-title {
+    margin-bottom: 10px;
+    color: var(--text-primary);
+    font-size: 0.92rem;
+    font-weight: 650;
+}
+
+.map-layer-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.map-layer-button,
+.map-city-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 7px 12px;
+    border: 1px solid var(--border-header);
+    border-radius: 999px;
+    background-color: var(--bg-control);
+    color: var(--text-secondary);
+    font-size: 0.84rem;
+    font-weight: 550;
+    cursor: pointer;
+    transition: color var(--transition), background-color var(--transition), border-color var(--transition), transform var(--transition);
+}
+
+.map-layer-button:hover,
+.map-city-chip:hover {
+    border-color: var(--border-control);
+    color: var(--accent-primary);
+    transform: translateY(-1px);
+}
+
+.map-layer-button.active,
+.map-city-chip.active {
+    border-color: var(--accent-primary);
+    background-color: var(--accent-primary);
+    color: #ffffff;
+}
+
+.map-layer-button:focus-visible,
+.map-city-chip:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+}
+
+.map-city-shortcuts {
+    margin-top: 14px;
+}
+
+.map-city-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.map-click-help {
+    margin: 18px 0 8px;
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+}
+
+.weather-world-map {
+    width: 100%;
+    height: min(68vh, 720px);
+    min-height: 460px;
+    overflow: hidden;
+    border: 1px solid var(--border-dropdown);
+    border-radius: 16px;
+    background-color: var(--bg-item-hover);
+    box-shadow: var(--shadow-dropdown);
+    z-index: 0;
+}
+
+.map-legend {
+    width: min(300px, 100%);
+    margin: 14px 0 0 auto;
+    padding: 12px 14px;
+    border: 1px solid var(--border-dropdown);
+    border-radius: var(--radius-control);
+    background-color: var(--bg-surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.map-legend-title {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.map-legend-gradient {
+    height: 10px;
+    border-radius: 999px;
+}
+
+.map-legend-range {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 5px;
+    color: var(--text-secondary);
+    font-size: 0.72rem;
+}
+
+.map-page-status,
+.map-layer-status {
+    margin-top: 10px;
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+}
+
+.map-page-status.is-error,
+.map-layer-status.is-error {
+    color: #dc2626;
+}
+
+.weather-world-map .leaflet-popup-content-wrapper,
+.weather-world-map .leaflet-popup-tip {
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+}
+
+.map-popup-title {
+    margin-bottom: 5px;
+    font-weight: 700;
+}
+
+.map-popup-line {
+    margin-top: 3px;
+}
+
+/* ===== Адаптивность ===== */
+@media (max-width: 768px) {
+
+    .map-toolbar {
+        grid-template-columns: 1fr;
+        align-items: stretch;
+        gap: 16px;
+    }
+
+}
+
+@media (max-width: 640px) {
+
+    .weather-map-heading .hero-subtitle {
+        margin-bottom: 20px;
+    }
+
+    .map-toolbar,
+    .map-city-shortcuts {
+        padding: 14px;
+    }
+
+    .map-search-form {
+        flex-direction: column;
+    }
+
+    .map-search-button {
+        width: 100%;
+    }
+
+    .weather-world-map {
+        height: 58vh;
+        min-height: 360px;
+    }
+
+}
