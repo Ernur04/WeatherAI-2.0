@@ -1,6 +1,6 @@
 window.WEATHERAI_CONFIG = Object.assign({
     mapTiles: {
-        provider: 'maptiler',
-        apiKey: 'yYsENuWSnFlag6Nke4gf'
+        provider: 'carto',
+        apiKey: ''
     }
 }, window.WEATHERAI_CONFIG || {});

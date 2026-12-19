@@ -4,6 +4,12 @@
     const FALLBACK_ERROR_LIMIT = 6;
 
     const PROVIDERS = {
+        openstreetmap: {
+            requiresKey: false,
+            options: { maxZoom: 19, subdomains: 'abc' },
+            attribution: OSM_ATTRIBUTION,
+            url: () => 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
+        },
         carto: {
             requiresKey: false,
             options: { maxZoom: 19, subdomains: 'abcd' },
@@ -44,8 +50,8 @@
             return { name: 'carto', provider: PROVIDERS.carto, apiKey: '' };
         }
         if (provider.requiresKey && !apiKey) {
-            warnOnce(`Для провайдера «${name}» не указан apiKey (js/config.js), используется CARTO.`);
-            return { name: 'carto', provider: PROVIDERS.carto, apiKey: '' };
+            warnOnce(`Для провайдера «${name}» не указан apiKey (js/config.js), используется OpenStreetMap.`);
+            return { name: 'openstreetmap', provider: PROVIDERS.openstreetmap, apiKey: '' };
         }
         return { name, provider, apiKey };
     }
@@ -60,7 +66,7 @@
     /**
      * Возвращает слой-группу с подложкой карты. Если выбранный провайдер не отдаёт
      * ни одного тайла (неверный ключ, превышен лимит), внутри группы подложка
-     * автоматически заменяется на CARTO. Группу, как и обычный слой, можно
+     * автоматически заменяется на OpenStreetMap. Группу, как и обычный слой, можно
      * добавлять через addTo(map) и убирать через map.removeLayer().
      */
     function createBaseLayer(isDark) {
@@ -69,7 +75,7 @@
         const primary = createLayer(provider, isDark, apiKey);
         group.addLayer(primary);
 
-        if (name !== 'carto') {
+        if (name !== 'openstreetmap' && name !== 'carto') {
             let loaded = 0;
             let failed = 0;
             let switched = false;
@@ -79,9 +85,9 @@
                 failed += 1;
                 if (switched || loaded > 0 || failed < FALLBACK_ERROR_LIMIT) return;
                 switched = true;
-                warnOnce(`Провайдер карты «${name}» не отвечает, переключаюсь на CARTO.`);
+                warnOnce(`Провайдер карты «${name}» не отвечает, переключаюсь на OpenStreetMap.`);
                 group.removeLayer(primary);
-                group.addLayer(createLayer(PROVIDERS.carto, isDark, ''));
+                group.addLayer(createLayer(PROVIDERS.openstreetmap, isDark, ''));
             });
         }
 
