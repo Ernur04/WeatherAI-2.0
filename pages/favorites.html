@@ -92,9 +92,34 @@
                 <button type="button" class="favorites-tab active" id="tab-favorites" data-tab="favorites" role="tab" aria-selected="true" data-i18n="favorites-tab">Избранное</button>
                 <button type="button" class="favorites-tab" id="tab-history" data-tab="history" role="tab" aria-selected="false" data-i18n="history-tab">История</button>
             </div>
+            <div class="favorites-stats" aria-label="Статистика сохранённых городов" data-i18n-aria="favorites-stats-label">
+                <div class="favorites-stat-card">
+                    <i class="fa-solid fa-star" aria-hidden="true"></i>
+                    <div><strong id="favorites-stat-count">0</strong><span data-i18n="favorites-stat-favorites">избранных</span></div>
+                </div>
+                <div class="favorites-stat-card">
+                    <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+                    <div><strong id="history-stat-count">0</strong><span data-i18n="favorites-stat-history">в истории</span></div>
+                </div>
+            </div>
             <div class="favorites-toolbar">
                 <span id="favorites-count" aria-live="polite"></span>
-                <button type="button" id="favorites-clear" class="favorites-clear-btn d-none" data-i18n="history-clear">Очистить историю</button>
+                <div class="favorites-toolbar-actions">
+                    <label class="favorites-search-wrap" for="favorites-search">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        <span class="visually-hidden" data-i18n="favorites-search-label">Поиск по сохранённым городам</span>
+                        <input id="favorites-search" type="search" autocomplete="off" placeholder="Поиск города..." data-i18n-placeholder="favorites-search-placeholder">
+                    </label>
+                    <label class="favorites-sort-wrap">
+                        <span class="visually-hidden" data-i18n="favorites-sort-label">Сортировка</span>
+                        <select id="favorites-sort" aria-label="Сортировка" data-i18n-aria="favorites-sort-label">
+                            <option value="recent" data-i18n="favorites-sort-recent">Сначала недавние</option>
+                            <option value="az" data-i18n="favorites-sort-az">По алфавиту А–Я</option>
+                            <option value="za" data-i18n="favorites-sort-za">По алфавиту Я–А</option>
+                        </select>
+                    </label>
+                    <button type="button" id="favorites-clear" class="favorites-clear-btn" data-i18n="history-clear">Очистить историю</button>
+                </div>
             </div>
             <div id="favorites-grid" class="favorites-grid" role="tabpanel" aria-labelledby="tab-favorites"></div>
         </section>

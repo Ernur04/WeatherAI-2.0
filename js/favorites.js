@@ -5,6 +5,10 @@
     const tabs = document.querySelectorAll('.favorites-tab');
     const clearBtn = document.getElementById('favorites-clear');
     const countEl = document.getElementById('favorites-count');
+    const searchInput = document.getElementById('favorites-search');
+    const sortSelect = document.getElementById('favorites-sort');
+    const favoriteStatEl = document.getElementById('favorites-stat-count');
+    const historyStatEl = document.getElementById('history-stat-count');
     let activeTab = 'favorites';
     let dictionary = {};
 
@@ -31,12 +35,33 @@
         window.location.href = url.toString();
     }
 
+    function sortItems(items) {
+        const mode = sortSelect?.value || 'recent';
+        if (mode === 'recent') return [...items];
+        const locale = document.documentElement.lang === 'kk' ? 'kk-KZ'
+            : document.documentElement.lang === 'en' ? 'en-US' : 'ru-RU';
+        return [...items].sort((a, b) => {
+            const result = a.localeCompare(b, locale, { sensitivity: 'base' });
+            return mode === 'za' ? -result : result;
+        });
+    }
+
     function render() {
         const favorites = read(FAVORITES_KEY);
         const history = read(HISTORY_KEY);
-        const items = activeTab === 'favorites' ? favorites : history;
+        favoriteStatEl.textContent = String(favorites.length);
+        historyStatEl.textContent = String(history.length);
+
+        const query = (searchInput?.value || '').trim().toLocaleLowerCase();
+        const sourceItems = activeTab === 'favorites' ? favorites : history;
+        const filtered = sourceItems.filter((name) =>
+            !query || name.toLocaleLowerCase().includes(query)
+        );
+        const items = sortItems(filtered);
         grid.replaceChildren();
-        clearBtn.classList.toggle('d-none', activeTab !== 'history');
+        clearBtn.textContent = activeTab === 'favorites'
+            ? getText('favorites-clear', 'Clear favorites')
+            : getText('history-clear', 'Clear history');
         countEl.textContent = `${items.length} ${activeTab === 'favorites'
             ? getText('favorites-count', 'favorites')
             : getText('history-count', 'history')}`;
@@ -63,8 +88,15 @@
             icon.className = activeTab === 'favorites' ? 'fa-solid fa-star favorite-card-icon' : 'fa-solid fa-clock favorite-card-icon';
             head.append(title, icon);
 
+            let meta = null;
+            if (activeTab === 'history') {
+                meta = document.createElement('p');
+                meta.className = 'favorite-card-meta';
+                meta.textContent = getText('favorites-recent-item', 'Recently viewed');
+            }
+
             const actions = document.createElement('div');
-            actions.className = 'favorite-card-actions';
+            actions.className = `favorite-card-actions${activeTab === 'history' ? ' is-history' : ''}`;
             const open = document.createElement('button');
             open.type = 'button';
             open.className = 'favorite-card-open';
@@ -86,9 +118,35 @@
                     render();
                 });
                 actions.appendChild(remove);
+            } else {
+                const favorite = document.createElement('button');
+                favorite.type = 'button';
+                favorite.className = 'favorite-card-favorite';
+                favorite.setAttribute('aria-label', getText('favorites-add', 'Add to favorites'));
+                favorite.innerHTML = '<i class="fa-solid fa-star" aria-hidden="true"></i>';
+                favorite.addEventListener('click', () => {
+                    const next = [name, ...read(FAVORITES_KEY).filter((city) => city !== name)];
+                    save(FAVORITES_KEY, next);
+                    favorite.classList.add('active');
+                    render();
+                });
+                actions.appendChild(favorite);
+
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.className = 'favorite-card-remove';
+                remove.setAttribute('aria-label', getText('history-remove', 'Remove from history'));
+                remove.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
+                remove.addEventListener('click', () => {
+                    save(HISTORY_KEY, read(HISTORY_KEY).filter((city) => city !== name));
+                    render();
+                });
+                actions.appendChild(remove);
             }
 
-            card.append(head, actions);
+            card.append(head);
+            if (meta) card.append(meta);
+            card.append(actions);
             grid.appendChild(card);
         });
     }
@@ -107,9 +165,12 @@
     });
 
     clearBtn.addEventListener('click', () => {
-        save(HISTORY_KEY, []);
+        save(activeTab === 'favorites' ? FAVORITES_KEY : HISTORY_KEY, []);
         render();
     });
+
+    searchInput?.addEventListener('input', render);
+    sortSelect?.addEventListener('change', render);
 
     window.addEventListener('weatherai:langchange', (event) => {
         dictionary = event.detail?.dictionary || {};

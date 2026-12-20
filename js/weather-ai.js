@@ -6,6 +6,7 @@
     const aiCloseBtn = document.getElementById('ai-close');
     const aiCityLabel = document.getElementById('ai-city-label');
     const aiTipsGrid = document.getElementById('ai-tips-grid');
+    const aiActivitiesGrid = document.getElementById('ai-activities-grid');
 
     function buildInsights(state) {
         const lang = core.getCurrentLang();
@@ -129,6 +130,132 @@
         ];
     }
 
+    function getLocaleText(lang, key, fallback) {
+        return window.WeatherAILocales?.[lang]?.[key] || fallback;
+    }
+
+    function buildActivityCards(state) {
+        const lang = core.getCurrentLang();
+        const msg = core.getMessages(lang);
+        const { current, hourly } = state.forecast;
+        const aqi = state.forecast.airQuality?.european_aqi;
+        const temp = current.temperature_2m;
+        const feels = current.apparent_temperature;
+        const gust = current.wind_gusts_10m || 0;
+        const wind = current.wind_speed_10m || 0;
+        const rain = current.precipitation || 0;
+        const prob = state.forecast.daily?.precipitation_probability_max?.[0];
+        const uv = current.uv_index;
+        const code = current.weather_code;
+        const visibility = current.visibility;
+        const pressure = Number.isFinite(current.pressure_msl)
+            ? current.pressure_msl
+            : current.surface_pressure;
+
+        let pressureDrop = null;
+        if (hourly?.time && hourly?.pressure_msl && Number.isFinite(pressure)) {
+            const nowPrefix = hourly.time.find((time) => time === state.forecast.current.time);
+            let index = nowPrefix
+                ? hourly.time.indexOf(nowPrefix)
+                : hourly.time.findIndex((time) => time.startsWith(state.forecast.current.time.slice(0, 13)));
+            if (index < 0) index = Math.max(0, hourly.time.findIndex((time) => time >= state.forecast.current.time));
+            const ago = hourly.pressure_msl[index - 24];
+            if (Number.isFinite(ago)) pressureDrop = Math.round((pressure - ago) * 10) / 10;
+        }
+
+        function activity(key, icon, status, adviceKey) {
+            return {
+                title: getLocaleText(lang, `activity-${key}-title`, msg[`aiActivity${key[0].toUpperCase()}${key.slice(1)}`]),
+                icon,
+                status,
+                advice: getLocaleText(lang, `activity-${key}-${status}`, ''),
+                statusLabel: status === 'good' ? msg.aiStatusGood : status === 'caution' ? msg.aiStatusCaution : msg.aiStatusBad,
+                statusClass: status
+            };
+        }
+
+        const stormy = core.STORM_CODES.has(code);
+        const snowy = core.SNOW_ICE_CODES.has(code);
+        const rainy = core.RAIN_CODES.has(code);
+        const foggy = core.FOG_CODES.has(code);
+        const poorAir = Number.isFinite(aqi) && aqi >= 61;
+        const veryPoorAir = Number.isFinite(aqi) && aqi >= 100;
+        const hot = feels >= 30;
+        const cold = feels <= 0;
+        const safeTemp = feels >= 5 && feels <= 27;
+        const heavyRain = rain >= 2.5 || (Number.isFinite(prob) && prob >= 70);
+
+        let runStatus = 'good';
+        if (stormy || heavyRain || gust >= 45 || hot || veryPoorAir) runStatus = 'bad';
+        else if (!safeTemp || windyTemp(gust) || snowy || rainy || poorAir || (Number.isFinite(uv) && uv >= 8)) runStatus = 'caution';
+
+        let walkStatus = 'good';
+        if (stormy || gust >= 55 || (Number.isFinite(visibility) && visibility < 1000) || veryPoorAir) walkStatus = 'bad';
+        else if (heavyRain || snowy || cold || hot || poorAir || (Number.isFinite(uv) && uv >= 8)) walkStatus = 'caution';
+
+        let bikeStatus = 'good';
+        if (stormy || snowy || gust >= 45 || foggy || (Number.isFinite(visibility) && visibility < 1000)) bikeStatus = 'bad';
+        else if (heavyRain || wind >= 25 || gust >= 30 || cold || hot || poorAir) bikeStatus = 'caution';
+
+        let fishStatus = 'good';
+        if (stormy || gust >= 50 || snowy) fishStatus = 'bad';
+        else if (heavyRain || rainy || wind >= 25 || gust >= 35 || cold || hot) fishStatus = 'caution';
+
+        let driveStatus = 'good';
+        if (stormy || snowy || foggy || (Number.isFinite(visibility) && visibility < 500) || gust >= 55) driveStatus = 'bad';
+        else if (rainy || heavyRain || wind >= 35 || gust >= 45) driveStatus = 'caution';
+
+        let gardenStatus = 'good';
+        if (stormy || heavyRain || gust >= 40 || hot) gardenStatus = 'bad';
+        else if (rainy || wind >= 25 || feels >= 25) gardenStatus = 'caution';
+
+        let weatherStatus = 'good';
+        if (Math.abs(pressureDrop || 0) >= 8) weatherStatus = 'bad';
+        else if (Math.abs(pressureDrop || 0) >= 4 || stormy || snowy || windyTemp(gust)) weatherStatus = 'caution';
+
+        function windyTemp(gustValue) {
+            return gustValue >= 30;
+        }
+
+        const cards = [
+            activity('run', 'fa-person-running', runStatus, ''),
+            activity('walk', 'fa-person-walking', walkStatus, ''),
+            activity('bike', 'fa-person-biking', bikeStatus, ''),
+            activity('fishing', 'fa-fish-fins', fishStatus, ''),
+            activity('drive', 'fa-car', driveStatus, ''),
+            activity('garden', 'fa-seedling', gardenStatus, ''),
+            activity('weather', 'fa-heart-pulse', weatherStatus, '')
+        ];
+
+        cards.forEach((card) => {
+            const hours = findBestHours(hourly, lang);
+            card.bestTime = hours;
+        });
+        return cards;
+    }
+
+    function findBestHours(hourly, lang) {
+        if (!hourly?.time?.length) return '';
+        const now = Date.now();
+        let best = null;
+        for (let i = 0; i < hourly.time.length; i += 1) {
+            const date = new Date(hourly.time[i]);
+            if (date.getTime() < now - 30 * 60 * 1000) continue;
+            const hour = date.getHours();
+            if (hour < 6 || hour > 21) continue;
+            const rainProb = hourly.precipitation_probability?.[i] || 0;
+            const wind = hourly.wind_gusts_10m?.[i] || hourly.wind_speed_10m?.[i] || 0;
+            const isDay = hourly.is_day?.[i];
+            if (isDay === 0) continue;
+            const score = rainProb + wind * 0.5;
+            if (!best || score < best.score) best = { date, score };
+            if (i >= 24) break;
+        }
+        if (!best) return '';
+        const locale = lang === 'kk' ? 'kk-KZ' : lang === 'en' ? 'en-US' : 'ru-RU';
+        return best.date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+    }
+
     function render(state) {
         if (!state || !aiPanel || !aiTipsGrid || !aiCityLabel) return;
         const { location, forecast } = state;
@@ -156,6 +283,46 @@
             card.append(head, body);
             aiTipsGrid.appendChild(card);
         });
+
+        if (aiActivitiesGrid) {
+            const lang = core.getCurrentLang();
+            const msg = core.getMessages(lang);
+            aiActivitiesGrid.replaceChildren();
+            buildActivityCards(state).forEach((activity) => {
+                const card = document.createElement('article');
+                card.className = 'ai-activity-card';
+
+                const head = document.createElement('div');
+                head.className = 'ai-activity-head';
+                const name = document.createElement('span');
+                name.className = 'ai-activity-name';
+                const icon = document.createElement('i');
+                icon.className = `fa-solid ${activity.icon}`;
+                icon.setAttribute('aria-hidden', 'true');
+                name.append(icon, document.createTextNode(activity.title));
+
+                const status = document.createElement('span');
+                status.className = `ai-status ${activity.statusClass}`;
+                status.textContent = activity.statusLabel;
+                head.append(name, status);
+
+                const advice = document.createElement('p');
+                advice.className = 'ai-activity-advice';
+                advice.textContent = activity.advice;
+
+                const time = document.createElement('p');
+                time.className = 'ai-activity-time';
+                time.textContent = activity.bestTime
+                    ? `${msg.aiBestTime}: ${activity.bestTime}`
+                    : '';
+                card.append(head, advice, time);
+                aiActivitiesGrid.appendChild(card);
+            });
+            const title = document.querySelector('.ai-activities-title');
+            const disclaimer = document.querySelector('.ai-medical-disclaimer');
+            if (title) title.textContent = msg.aiActivitiesTitle;
+            if (disclaimer) disclaimer.textContent = msg.aiMedicalDisclaimer;
+        }
 
         aiPanel.classList.remove('d-none');
     }
