@@ -1,4 +1,4 @@
-﻿window.WeatherAILocales = window.WeatherAILocales || {};
+window.WeatherAILocales = window.WeatherAILocales || {};
 window.WeatherAILocales['en'] = {
   "title-index": "WeatherAI 2.0 — Smart Weather Forecast & AI Insights",
   "title-map": "WeatherAI 2.0 — Interactive Weather Map",
@@ -162,7 +162,7 @@ window.WeatherAILocales['en'] = {
   "privacy-storage-li2": "Clearing site data removes language, theme, favorites and history.",
   "privacy-storage-li3": "The site does not use a server-side user profile.",
   "privacy-third-title": "External services",
-  "privacy-third-text": "Weather and map requests are handled by Open-Meteo, RainViewer, OpenStreetMap and CARTO.",
+  "privacy-third-text": "Weather and map requests are handled by Open-Meteo, RainViewer and OpenStreetMap.",
   "privacy-contact-title": "Contact",
   "privacy-contact-text": "Privacy questions can be sent to the owner of the deployed service.",
   "privacy-home-link": "Return to the home page",

@@ -1,4 +1,4 @@
-﻿window.WeatherAILocales = window.WeatherAILocales || {};
+window.WeatherAILocales = window.WeatherAILocales || {};
 window.WeatherAILocales['kk'] = {
   "title-index": "WeatherAI 2.0 — Ақылды ауа райы болжамы және AI-талдау",
   "title-map": "WeatherAI 2.0 — Интерактивті ауа райы картасы",
@@ -162,7 +162,7 @@ window.WeatherAILocales['kk'] = {
   "privacy-storage-li2": "Сайт деректерін тазарту тіл, тақырып, таңдаулылар және тарихты өшіреді.",
   "privacy-storage-li3": "Сайт серверлік пайдаланушы профилін қолданбайды.",
   "privacy-third-title": "Сыртқы қызметтер",
-  "privacy-third-text": "Ауа райы және картографиялық сұраныстарды Open-Meteo, RainViewer, OpenStreetMap және CARTO өңдейді.",
+  "privacy-third-text": "Ауа райы және картографиялық сұраныстарды Open-Meteo, RainViewer және OpenStreetMap өңдейді.",
   "privacy-contact-title": "Байланыс",
   "privacy-contact-text": "Құпиялылық сұрақтарын орналастырылған қызмет иесіне жолдауға болады.",
   "privacy-home-link": "Басты параққа оралу",

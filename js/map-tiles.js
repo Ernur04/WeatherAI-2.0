@@ -1,5 +1,5 @@
 (() => {
-    const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+    const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>';
     // Сколько ошибок подряд (при нуле загруженных тайлов) считаем отказом провайдера
     const FALLBACK_ERROR_LIMIT = 6;
 
@@ -10,24 +10,16 @@
             attribution: OSM_ATTRIBUTION,
             url: () => 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
         },
-        carto: {
-            requiresKey: false,
-            options: { maxZoom: 19, subdomains: 'abcd' },
-            attribution: `${OSM_ATTRIBUTION} &copy; <a href="https://carto.com/attributions">CARTO</a>`,
-            url: (isDark) => (isDark
-                ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-                : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png')
-        },
         maptiler: {
             requiresKey: true,
             options: { maxZoom: 19 },
-            attribution: `&copy; <a href="https://www.maptiler.com/copyright/">MapTiler</a> ${OSM_ATTRIBUTION} contributors`,
+            attribution: `&copy; <a href="https://www.maptiler.com/copyright/">MapTiler</a> ${OSM_ATTRIBUTION}`,
             url: (isDark, key) => `https://api.maptiler.com/maps/${isDark ? 'streets-v2-dark' : 'streets-v2'}/256/{z}/{x}/{y}.png?key=${encodeURIComponent(key)}`
         },
         stadia: {
             requiresKey: true,
             options: { maxZoom: 20 },
-            attribution: `&copy; <a href="https://stadiamaps.com/">Stadia Maps</a> &copy; <a href="https://openmaptiles.org/">OpenMapTiles</a> ${OSM_ATTRIBUTION} contributors`,
+            attribution: `&copy; <a href="https://stadiamaps.com/">Stadia Maps</a> &copy; <a href="https://openmaptiles.org/">OpenMapTiles</a> ${OSM_ATTRIBUTION}`,
             url: (isDark, key) => `https://tiles.stadiamaps.com/tiles/${isDark ? 'alidade_smooth_dark' : 'alidade_smooth'}/{z}/{x}/{y}{r}.png?api_key=${encodeURIComponent(key)}`
         }
     };
@@ -75,7 +67,7 @@
         const primary = createLayer(provider, isDark, apiKey);
         group.addLayer(primary);
 
-        if (name !== 'openstreetmap' && name !== 'carto') {
+        if (name !== 'openstreetmap') {
             let loaded = 0;
             let failed = 0;
             let switched = false;

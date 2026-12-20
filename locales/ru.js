@@ -1,4 +1,4 @@
-﻿window.WeatherAILocales = window.WeatherAILocales || {};
+window.WeatherAILocales = window.WeatherAILocales || {};
 window.WeatherAILocales['ru'] = {
   "title-index": "WeatherAI 2.0 — Умный прогноз погоды и AI-анализ",
   "title-map": "WeatherAI 2.0 — Интерактивная карта погоды",
@@ -162,7 +162,7 @@ window.WeatherAILocales['ru'] = {
   "privacy-storage-li2": "Очистка данных сайта удаляет язык, тему, избранное и историю.",
   "privacy-storage-li3": "Сайт не использует отдельный серверный профиль пользователя.",
   "privacy-third-title": "Внешние сервисы",
-  "privacy-third-text": "Погодные и картографические запросы обрабатываются Open-Meteo, RainViewer, OpenStreetMap и CARTO. Для таких запросов технические данные передаются поставщикам API.",
+  "privacy-third-text": "Погодные и картографические запросы обрабатываются Open-Meteo, RainViewer и OpenStreetMap. Для таких запросов технические данные передаются поставщикам API.",
   "privacy-contact-title": "Контакты",
   "privacy-contact-text": "Вопросы о конфиденциальности можно направить владельцу размещённого экземпляра сервиса.",
   "privacy-home-link": "Вернуться на главную страницу",

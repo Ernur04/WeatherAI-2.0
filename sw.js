@@ -1,4 +1,4 @@
-const CACHE_NAME = 'weatherai-static-v6';
+const CACHE_NAME = 'weatherai-static-v8';
 const EXTERNAL_CACHE_NAME = 'weatherai-external-v1';
 const APP_SHELL = [
   './',
@@ -35,8 +35,6 @@ const APP_SHELL = [
   './locales/kk.js',
   './locales/en.js',
   './img/logo.png',
-  './img/logo-192.png',
-  './img/logo-512.png',
   './img/favicon-32.png',
   './img/apple-touch-icon.png',
   './img/icon-192.png',
