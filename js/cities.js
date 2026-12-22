@@ -294,6 +294,8 @@
 
     let activeRegion = 'all';
     let liveWeatherByIndex = [];
+    const CATALOG_WEATHER_CACHE_KEY = 'weatherai-catalog-weather-v1';
+    const CATALOG_WEATHER_CACHE_TTL = 15 * 60 * 1000;
 
     function renderSkeletonCatalog() {
         if (!gridEl) return;
@@ -420,6 +422,18 @@
         const lang = core.getCurrentLang();
         const ui = TEXTS[lang] || TEXTS.ru;
 
+        try {
+            const cached = JSON.parse(localStorage.getItem(CATALOG_WEATHER_CACHE_KEY) || 'null');
+            if (cached && Array.isArray(cached.data) && Date.now() - cached.timestamp < CATALOG_WEATHER_CACHE_TTL) {
+                liveWeatherByIndex = cached.data;
+                showStatus('');
+                renderCatalog();
+                return;
+            }
+        } catch (error) {
+            console.warn('Не удалось прочитать кэш каталога городов:', error);
+        }
+
         if (navigator.onLine === false) {
             showStatus(ui.offline, true);
             renderCatalog();
@@ -441,6 +455,14 @@
             }
             const data = await response.json();
             liveWeatherByIndex = Array.isArray(data) ? data : [data];
+            try {
+                localStorage.setItem(CATALOG_WEATHER_CACHE_KEY, JSON.stringify({
+                    timestamp: Date.now(),
+                    data: liveWeatherByIndex
+                }));
+            } catch (error) {
+                console.warn('Не удалось сохранить кэш каталога городов:', error);
+            }
             showStatus('');
         } catch (error) {
             console.error('Ошибка загрузки каталога городов:', error);

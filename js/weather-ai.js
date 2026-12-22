@@ -228,32 +228,25 @@
         ];
 
         cards.forEach((card) => {
-            const hours = findBestHours(hourly, lang);
+            const hours = findBestHours(hourly, state.forecast.current.time);
             card.bestTime = hours;
         });
         return cards;
     }
 
-    function findBestHours(hourly, lang) {
-        if (!hourly?.time?.length) return '';
-        const now = Date.now();
+    function findBestHours(hourly, currentTime) {
+        if (!hourly?.time?.length || !currentTime) return '';
+        const start = hourly.time.findIndex((t) => t >= `${currentTime.slice(0, 13)}:00`);
+        if (start < 0) return '';
         let best = null;
-        for (let i = 0; i < hourly.time.length; i += 1) {
-            const date = new Date(hourly.time[i]);
-            if (date.getTime() < now - 30 * 60 * 1000) continue;
-            const hour = date.getHours();
-            if (hour < 6 || hour > 21) continue;
-            const rainProb = hourly.precipitation_probability?.[i] || 0;
+        for (let i = start; i < Math.min(start + 24, hourly.time.length); i += 1) {
+            const hour = Number(hourly.time[i].slice(11, 13));
+            if (hour < 6 || hour > 21 || hourly.is_day?.[i] === 0) continue;
             const wind = hourly.wind_gusts_10m?.[i] || hourly.wind_speed_10m?.[i] || 0;
-            const isDay = hourly.is_day?.[i];
-            if (isDay === 0) continue;
-            const score = rainProb + wind * 0.5;
-            if (!best || score < best.score) best = { date, score };
-            if (i >= 24) break;
+            const score = (hourly.precipitation_probability?.[i] || 0) + wind * 0.5;
+            if (!best || score < best.score) best = { time: hourly.time[i].slice(11, 16), score };
         }
-        if (!best) return '';
-        const locale = lang === 'kk' ? 'kk-KZ' : lang === 'en' ? 'en-US' : 'ru-RU';
-        return best.date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+        return best ? best.time : '';
     }
 
     function render(state) {

@@ -13,8 +13,14 @@
         return `dict-${(hash >>> 0).toString(36)}`;
     }
 
+    function exposeDictionary(lang, dictionary) {
+        window.WeatherAILocales = window.WeatherAILocales || {};
+        window.WeatherAILocales[lang] = dictionary;
+    }
+
     function getCachedDictionary(lang) {
         if (translationsCache[lang]) {
+            exposeDictionary(lang, translationsCache[lang]);
             return translationsCache[lang];
         }
         try {
@@ -23,6 +29,7 @@
             const parsed = JSON.parse(raw);
             if (!parsed?.data) return null;
             translationsCache[lang] = parsed.data;
+            exposeDictionary(lang, parsed.data);
             return parsed.data;
         } catch {
             return null;
@@ -31,6 +38,7 @@
 
     function saveCachedDictionary(lang, dictionary) {
         translationsCache[lang] = dictionary;
+        exposeDictionary(lang, dictionary);
         try {
             localStorage.setItem(
                 `${DICT_CACHE_PREFIX}${lang}`,
@@ -198,12 +206,7 @@
         });
 
         const savedLang = localStorage.getItem(LANG_STORAGE_KEY) || DEFAULT_LANG;
-        if (savedLang !== DEFAULT_LANG) {
-            setLanguage(savedLang);
-        } else {
-            updateLangUI(DEFAULT_LANG);
-            document.documentElement.classList.remove('i18n-loading');
-        }
+        setLanguage(savedLang);
 
         window.setLanguage = setLanguage;
         window.applyI18nNow = () => {

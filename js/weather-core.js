@@ -478,6 +478,13 @@
             throw new Error(`Forecast request failed (${weatherResponse.status})`);
         }
         const forecast = await weatherResponse.json();
+        // past_days=1 добавляет «вчера» в начало daily: убираем, чтобы индекс 0 был «сегодня»
+        const todayIndex = forecast.daily?.time?.indexOf(forecast.current?.time?.slice(0, 10)) ?? -1;
+        if (todayIndex > 0) {
+            Object.keys(forecast.daily).forEach((key) => {
+                if (Array.isArray(forecast.daily[key])) forecast.daily[key] = forecast.daily[key].slice(todayIndex);
+            });
+        }
         return {
             ...forecast,
             airQuality: airQuality?.current ? airQuality.current : (airQuality?.error ? { error: airQuality.error, status: airQuality.status } : null)
