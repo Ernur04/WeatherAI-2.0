@@ -84,6 +84,7 @@ window.WeatherAILocales['ru'] = {
   "btn-compare": "Сравнить",
   "btn-share": "Поделиться",
   "btn-download": "Экспорт данных",
+  "btn-notifications": "Включить уведомления",
   "export-modal-title": "Экспорт данных о погоде",
   "export-format-label": "Формат файла",
   "export-filename-label": "Имя файла",

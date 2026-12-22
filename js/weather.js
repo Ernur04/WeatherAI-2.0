@@ -33,6 +33,7 @@
     const aqiBadgeEl = document.getElementById('weather-aqi-badge');
     const aqiDetailsEl = document.getElementById('weather-aqi-details');
     const warningsEl = document.getElementById('weather-warnings');
+    const notificationsBtn = document.getElementById('btn-notifications');
     const temperatureChart = document.getElementById('temperature-chart');
     const hourlyGrid = document.getElementById('hourly-grid');
     const forecastGrid = document.getElementById('forecast-grid');
@@ -58,6 +59,63 @@
 
     const FAVORITES_KEY = 'weatherai-favorite-cities';
     const HISTORY_KEY = 'weatherai-search-history';
+    const NOTIFICATIONS_ENABLED_KEY = 'weatherai-notifications-enabled';
+    const NOTIFICATION_DEDUPE_KEY = 'weatherai-notification-dedupe';
+
+    function notificationsEnabled() {
+        return localStorage.getItem(NOTIFICATIONS_ENABLED_KEY) === 'true';
+    }
+
+    function syncNotificationsButton() {
+        if (!notificationsBtn) return;
+        const lang = core.getCurrentLang();
+        const msg = core.getMessages(lang);
+        const enabled = notificationsEnabled() && typeof Notification !== 'undefined' && Notification.permission === 'granted';
+        notificationsBtn.classList.toggle('active', enabled);
+        notificationsBtn.setAttribute('aria-pressed', String(enabled));
+        notificationsBtn.querySelector('span')?.replaceChildren(document.createTextNode(enabled ? msg.notificationsDisable : msg.notificationsEnable));
+    }
+
+    async function showWeatherNotification(warnings) {
+        if (!notificationsEnabled() || typeof Notification === 'undefined' || Notification.permission !== 'granted' || !warnings.length) return;
+        const city = getCurrentCityName();
+        const today = new Date().toISOString().slice(0, 10);
+        const types = warnings.map((warning) => warning.type).sort().join(',');
+        const dedupeId = `${today}:${city}:${types}`;
+
+        let sentIds = [];
+        try {
+            sentIds = JSON.parse(localStorage.getItem(NOTIFICATION_DEDUPE_KEY) || '[]');
+            if (!Array.isArray(sentIds)) sentIds = [];
+        } catch {
+            sentIds = [];
+        }
+        if (sentIds.includes(dedupeId)) return;
+
+        const title = warnings.map((warning) => warning.title).join(' · ');
+        const body = warnings.map((warning) => warning.text).join(' ');
+        const options = {
+            body,
+            icon: 'img/icon-192.png',
+            badge: 'img/icon-192.png',
+            tag: `weatherai-warning-${today}`,
+            renotify: true,
+            data: { url: './index.html' }
+        };
+
+        try {
+            const registration = await navigator.serviceWorker?.ready;
+            if (registration) {
+                await registration.showNotification(title, options);
+            } else {
+                new Notification(title, options);
+            }
+            sentIds = [...sentIds.filter((id) => !id.startsWith(`${today}:`)), dedupeId].slice(-20);
+            localStorage.setItem(NOTIFICATION_DEDUPE_KEY, JSON.stringify(sentIds));
+        } catch (error) {
+            console.warn('Не удалось показать уведомление о погоде:', error);
+        }
+    }
 
     function readCityStorage(key) {
         try {
@@ -298,6 +356,7 @@
             warningsEl.appendChild(item);
         });
         warningsEl.classList.remove('d-none');
+        showWeatherNotification(warnings);
     }
 
     function setResultLoading(isLoading) {
@@ -766,6 +825,49 @@
 
     locationBtn?.addEventListener('click', detectUserLocation);
     shareBtn?.addEventListener('click', shareWeather);
+    notificationsBtn?.addEventListener('click', async () => {
+        const msg = core.getMessages();
+        if (typeof Notification === 'undefined') {
+            core.showTemporaryStatus(statusBox, msg.notificationsUnsupported, true);
+            return;
+        }
+        if (Notification.permission === 'denied') {
+            core.showTemporaryStatus(statusBox, msg.notificationsDenied, true);
+            return;
+        }
+        if (notificationsEnabled() && Notification.permission === 'granted') {
+            localStorage.setItem(NOTIFICATIONS_ENABLED_KEY, 'false');
+            syncNotificationsButton();
+            return;
+        }
+
+        const permission = await Notification.requestPermission();
+        if (permission === 'granted') {
+            localStorage.setItem(NOTIFICATIONS_ENABLED_KEY, 'true');
+            syncNotificationsButton();
+            core.showTemporaryStatus(statusBox, msg.notificationsGranted, false);
+            if (lastWeatherState) {
+                const msgForWeather = core.getMessages();
+                const current = lastWeatherState.forecast.current;
+                const nextCodes = (lastWeatherState.forecast.hourly?.weather_code || []).slice(0, 12);
+                const warnings = [];
+                if (Number.isFinite(current.wind_gusts_10m) && current.wind_gusts_10m >= 35) {
+                    warnings.push({ type: 'wind', title: msgForWeather.warningWindTitle, text: msgForWeather.warningWindText });
+                }
+                if (nextCodes.some((code) => core.STORM_CODES.has(code))) {
+                    warnings.push({ type: 'storm', title: msgForWeather.warningStormTitle, text: msgForWeather.warningStormText });
+                }
+                if (Number.isFinite(current.temperature_2m) && current.temperature_2m <= -10) {
+                    warnings.push({ type: 'frost', title: msgForWeather.warningFrostTitle, text: msgForWeather.warningFrostText });
+                }
+                showWeatherNotification(warnings);
+            }
+        } else {
+            localStorage.setItem(NOTIFICATIONS_ENABLED_KEY, 'false');
+            syncNotificationsButton();
+            core.showTemporaryStatus(statusBox, msg.notificationsDenied, true);
+        }
+    });
 
     aiBtn?.addEventListener('click', async () => {
         const msg = core.getMessages();
@@ -833,6 +935,7 @@
     });
 
     window.addEventListener('weatherai:langchange', () => {
+        syncNotificationsButton();
         if (lastWeatherState) renderWeather(lastWeatherState);
     });
 
@@ -850,6 +953,7 @@
 
     renderCityCollections();
     syncUnitButtons();
+    syncNotificationsButton();
 
     const params = new URLSearchParams(window.location.search);
     const initialCity = params.get('city')?.trim();

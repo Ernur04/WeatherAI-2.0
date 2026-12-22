@@ -1,4 +1,4 @@
-const CACHE_NAME = 'weatherai-static-v16';
+const CACHE_NAME = 'weatherai-static-v17';
 const EXTERNAL_CACHE_NAME = 'weatherai-external-v1';
 const APP_SHELL = [
   './',
@@ -55,6 +55,20 @@ self.addEventListener('activate', (event) => {
     caches.keys()
       .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))))
       .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = new URL('./index.html', self.location.href);
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      const matchingClient = clients.find((client) => client.url.startsWith(targetUrl.origin));
+      if (matchingClient) {
+        return matchingClient.focus();
+      }
+      return self.clients.openWindow(targetUrl.href);
+    })
   );
 });
 

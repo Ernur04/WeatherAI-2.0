@@ -84,6 +84,7 @@ window.WeatherAILocales['en'] = {
   "btn-compare": "Compare",
   "btn-share": "Share",
   "btn-download": "Export data",
+  "btn-notifications": "Enable notifications",
   "export-modal-title": "Export Weather Data",
   "export-format-label": "File format",
   "export-filename-label": "File name",
