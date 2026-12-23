@@ -1,4 +1,4 @@
-const CACHE_NAME = 'weatherai-static-v21';
+const CACHE_NAME = 'weatherai-static-v22';
 const EXTERNAL_CACHE_NAME = 'weatherai-external-v1';
 const APP_SHELL = [
   './',
@@ -81,7 +81,12 @@ self.addEventListener('fetch', (event) => {
     const isAllowedExternal = requestUrl.hostname === 'unpkg.com'
       || requestUrl.hostname === 'cdnjs.cloudflare.com'
       || requestUrl.hostname === 'fonts.googleapis.com'
-      || requestUrl.hostname === 'fonts.gstatic.com';
+      || requestUrl.hostname === 'fonts.gstatic.com'
+      || requestUrl.hostname === 'api.open-meteo.com'
+      || requestUrl.hostname === 'air-quality-api.open-meteo.com'
+      || requestUrl.hostname === 'geocoding-api.open-meteo.com'
+      || requestUrl.hostname === 'api.rainviewer.com'
+      || requestUrl.hostname === 'api.bigdatacloud.net';
     if (!isAllowedExternal) return;
     event.respondWith(
       caches.match(event.request).then((cached) => cached || fetch(event.request).then((response) => {

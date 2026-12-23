@@ -466,10 +466,28 @@
             })[0];
     }
 
+    async function fetchWithRetry(url, signal, options = {}) {
+        let lastError = null;
+        for (let attempt = 0; attempt < 2; attempt += 1) {
+            try {
+                const response = await fetch(url, { signal, ...options });
+                if (response.ok) return response;
+                lastError = new Error(`Request failed (${response.status})`);
+            } catch (error) {
+                if (error?.name === 'AbortError') throw error;
+                lastError = error;
+            }
+            if (attempt === 0) {
+                await new Promise((resolve) => window.setTimeout(resolve, 400));
+            }
+        }
+        throw lastError || new Error('Request failed');
+    }
+
     async function fetchAirQuality(latitude, longitude, signal) {
         try {
             const url = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${latitude}&longitude=${longitude}&current=european_aqi,pm2_5,pm10`;
-            const response = await fetch(url, { signal });
+            const response = await fetchWithRetry(url, signal);
             if (!response.ok) {
                 return { error: 'request', status: response.status };
             }
@@ -486,7 +504,7 @@
     async function fetchForecast(latitude, longitude, signal) {
         const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,cloud_cover,surface_pressure,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation,visibility,uv_index&hourly=temperature_2m,apparent_temperature,weather_code,is_day,precipitation_probability,precipitation,pressure_msl,wind_speed_10m,wind_gusts_10m,uv_index&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max&timezone=auto&forecast_days=14&past_days=1`;
         const [weatherResponse, airQuality] = await Promise.all([
-            fetch(weatherUrl, { signal }),
+            fetchWithRetry(weatherUrl, signal),
             fetchAirQuality(latitude, longitude, signal)
         ]);
         if (!weatherResponse.ok) {
@@ -508,7 +526,7 @@
 
     async function fetchCityWeather(city, lang = getCurrentLang(), signal) {
         const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=5&language=${lang}&format=json`;
-        const geoResponse = await fetch(geoUrl, { signal });
+        const geoResponse = await fetchWithRetry(geoUrl, signal);
         if (!geoResponse.ok) {
             throw new Error(`Geocoding failed (${geoResponse.status})`);
         }
@@ -523,7 +541,7 @@
     async function fetchCitySuggestions(query, lang = getCurrentLang(), signal) {
         if (!query || query.trim().length < 2) return [];
         const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query.trim())}&count=5&language=${lang}&format=json`;
-        const response = await fetch(geoUrl, { signal });
+        const response = await fetchWithRetry(geoUrl, signal);
         if (!response.ok) throw new Error(`Geocoding failed (${response.status})`);
         const data = await response.json();
         return data.results || [];
