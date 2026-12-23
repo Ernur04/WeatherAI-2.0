@@ -1,4 +1,4 @@
-const CACHE_NAME = 'weatherai-static-v23';
+const CACHE_NAME = 'weatherai-static-v24';
 const EXTERNAL_CACHE_NAME = 'weatherai-external-v1';
 const APP_SHELL = [
   './',
@@ -88,6 +88,31 @@ self.addEventListener('fetch', (event) => {
       || requestUrl.hostname === 'api.rainviewer.com'
       || requestUrl.hostname === 'api.bigdatacloud.net';
     if (!isAllowedExternal) return;
+    const isDynamicApi = requestUrl.hostname === 'api.open-meteo.com'
+      || requestUrl.hostname === 'air-quality-api.open-meteo.com'
+      || requestUrl.hostname === 'geocoding-api.open-meteo.com'
+      || requestUrl.hostname === 'api.rainviewer.com'
+      || requestUrl.hostname === 'api.bigdatacloud.net';
+    if (isDynamicApi) {
+      event.respondWith(
+        fetch(event.request).then((response) => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(EXTERNAL_CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return response;
+        }).catch(async () => {
+          const cached = await caches.match(event.request);
+          if (cached) return cached;
+          return new Response('Offline', {
+            status: 503,
+            statusText: 'Offline',
+            headers: { 'Content-Type': 'application/json; charset=utf-8' }
+          });
+        })
+      );
+      return;
+    }
     event.respondWith(
       caches.match(event.request).then((cached) => cached || fetch(event.request).then((response) => {
         if (response.ok) {
