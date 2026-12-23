@@ -50,6 +50,12 @@ body.dark-theme {
     padding: 0;
 }
 
+html {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
 /* ===== Глобальная стилизация полосы прокрутки ===== */
 html,
 * {
@@ -79,6 +85,9 @@ html,
 
 body {
     min-height: 100vh;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
     display: flex;
     flex-direction: column;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;

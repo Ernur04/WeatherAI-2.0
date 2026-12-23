@@ -51,7 +51,12 @@
             .toLowerCase()
             .replace(/[^\p{L}\p{N}-]+/gu, '-')
             .replace(/^-+|-+$/g, '') || 'weather';
-        const dateStamp = new Date().toISOString().slice(0, 10);
+        const now = new Date();
+        const dateStamp = [
+            String(now.getFullYear()),
+            String(now.getMonth() + 1).padStart(2, '0'),
+            String(now.getDate()).padStart(2, '0')
+        ].join('-');
         return `weatherai-${safeCity}-${dateStamp}`;
     }
 

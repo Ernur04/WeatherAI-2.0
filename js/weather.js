@@ -59,6 +59,7 @@
 
     const FAVORITES_KEY = 'weatherai-favorite-cities';
     const HISTORY_KEY = 'weatherai-search-history';
+    const HISTORY_COORDINATES_KEY = 'weatherai-search-history-coordinates';
     const NOTIFICATIONS_ENABLED_KEY = 'weatherai-notifications-enabled';
     const NOTIFICATION_DEDUPE_KEY = 'weatherai-notification-dedupe';
     let lastHistorySignature = '';
@@ -77,10 +78,23 @@
     const CITY_ALIASES = {
         'москва': 'Москва',
         'moscow': 'Москва',
+        'мәскеу': 'Москва',
         'london': 'London',
         'лондон': 'London',
         'алматы': 'Алматы',
-        'almaty': 'Алматы'
+        'almaty': 'Алматы',
+        'астана': 'Астана',
+        'astana': 'Астана',
+        'nursultan': 'Астана',
+        'тараз': 'Тараз',
+        'taraz': 'Тараз',
+        'шымкент': 'Шымкент',
+        'shymkent': 'Шымкент',
+        'қазақстан': 'Казахстан',
+        'kazakhstan': 'Казахстан',
+        'россия': 'Россия',
+        'russia': 'Россия',
+        'ресей': 'Россия'
     };
 
     function notificationsEnabled() {
@@ -155,13 +169,36 @@
         return lastWeatherState?.location?.name || cityInput?.value.trim() || '';
     }
 
-    function addToHistory(locationName) {
+    function addToHistory(locationName, latitude = null, longitude = null) {
         if (!locationName) return;
         const normalizedKey = locationName.trim().toLocaleLowerCase();
         const canonicalName = CITY_ALIASES[normalizedKey] || locationName;
+        let coordinateMap = {};
+        try {
+            coordinateMap = JSON.parse(localStorage.getItem(HISTORY_COORDINATES_KEY) || '{}');
+            if (!coordinateMap || Array.isArray(coordinateMap)) coordinateMap = {};
+        } catch {
+            coordinateMap = {};
+        }
+        const coordinateKey = Number.isFinite(latitude) && Number.isFinite(longitude)
+            ? `${latitude.toFixed(3)},${longitude.toFixed(3)}`
+            : '';
+        const duplicateNames = new Set();
+        if (coordinateKey) {
+            Object.keys(coordinateMap).forEach((name) => {
+                if (coordinateMap[name] === coordinateKey) {
+                    duplicateNames.add(name);
+                    delete coordinateMap[name];
+                }
+            });
+            coordinateMap[canonicalName] = coordinateKey;
+            localStorage.setItem(HISTORY_COORDINATES_KEY, JSON.stringify(coordinateMap));
+        }
         const history = readCityStorage(HISTORY_KEY).filter((name) => {
             const nameKey = name.trim().toLocaleLowerCase();
-            return (CITY_ALIASES[nameKey] || name) !== canonicalName;
+            const nameCanonical = CITY_ALIASES[nameKey] || name;
+            return nameCanonical !== canonicalName
+                && (!coordinateKey || !duplicateNames.has(name));
         });
         saveCityStorage(HISTORY_KEY, [canonicalName, ...history]);
     }
@@ -457,7 +494,7 @@
             ? `${state.location.latitude.toFixed(3)},${state.location.longitude.toFixed(3)}`
             : state.location?.name || '';
         if (historySignature && historySignature !== lastHistorySignature) {
-            addToHistory(state.location.name);
+            addToHistory(state.location.name, state.location.latitude, state.location.longitude);
             lastHistorySignature = historySignature;
         }
         renderCityCollections();
@@ -700,6 +737,8 @@
 
             if (cityInput && location.name !== msg.myLocation) {
                 cityInput.value = location.name;
+            } else if (cityInput) {
+                cityInput.value = '';
             }
             const state = { location, forecast };
             renderWeather(state);
@@ -726,6 +765,8 @@
         }
 
         if (locationBtn) locationBtn.disabled = true;
+        lastWeatherState = null;
+        if (cityInput) cityInput.value = '';
         core.hideStatus(statusBox);
         setResultLoading(true);
 
@@ -850,6 +891,7 @@
     cityInput?.addEventListener('input', () => {
         window.clearTimeout(suggestionTimer);
         const query = cityInput.value.trim();
+        suggestionsBox?.classList.add('d-none');
         suggestionTimer = window.setTimeout(() => showSuggestions(query), 260);
     });
     cityInput?.addEventListener('keydown', (event) => {
@@ -867,8 +909,7 @@
             options.forEach((option, index) => option.setAttribute('aria-selected', String(index === next)));
             options[next].focus();
         } else if (event.key === 'Enter' && document.activeElement === cityInput) {
-            event.preventDefault();
-            options[0].click();
+            suggestionsBox.classList.add('d-none');
         } else if (event.key === 'Enter' && document.activeElement?.classList.contains('city-suggestion')) {
             event.preventDefault();
             document.activeElement.click();
@@ -936,7 +977,8 @@
                     warnings.push({ type: 'storm', title: msgForWeather.warningStormTitle, text: msgForWeather.warningStormText });
                 }
                 if (Number.isFinite(current.temperature_2m) && current.temperature_2m <= -10) {
-                    warnings.push({ type: 'frost', title: msgForWeather.warningFrostTitle, text: msgForWeather.warningFrostText });
+                    const frostText = msgForWeather.warningFrostText.replace(/-10°C(?: \/ 14°F)?/, core.formatTemp(-10));
+                    warnings.push({ type: 'frost', title: msgForWeather.warningFrostTitle, text: frostText });
                 }
                 showWeatherNotification(warnings);
             }
