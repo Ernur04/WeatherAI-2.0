@@ -1,4 +1,4 @@
-const CACHE_NAME = 'weatherai-static-v18';
+const CACHE_NAME = 'weatherai-static-v19';
 const EXTERNAL_CACHE_NAME = 'weatherai-external-v1';
 const APP_SHELL = [
   './',
@@ -53,7 +53,9 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(keys
+        .filter((key) => key !== CACHE_NAME && key !== EXTERNAL_CACHE_NAME)
+        .map((key) => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });
@@ -105,7 +107,20 @@ self.addEventListener('fetch', (event) => {
         })
         .catch(async () => {
           if (cached) return cached;
-          if (event.request.mode === 'navigate') return caches.match('./index.html');
+          if (event.request.mode === 'navigate') {
+            const pageMatch = await caches.match(event.request, { ignoreSearch: true });
+            if (pageMatch) return pageMatch;
+          }
+          if (event.request.mode === 'navigate') {
+            if (requestUrl.pathname.includes('/pages/map.html')) {
+              return caches.match('./pages/map.html');
+            }
+            if (requestUrl.pathname.includes('/pages/')) {
+              const pageName = requestUrl.pathname.split('/').pop();
+              return caches.match(`./pages/${pageName}`) || caches.match('./index.html');
+            }
+            return caches.match('./index.html');
+          }
           return new Response('Offline', {
             status: 503,
             statusText: 'Offline',

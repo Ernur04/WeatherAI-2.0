@@ -61,6 +61,27 @@
     const HISTORY_KEY = 'weatherai-search-history';
     const NOTIFICATIONS_ENABLED_KEY = 'weatherai-notifications-enabled';
     const NOTIFICATION_DEDUPE_KEY = 'weatherai-notification-dedupe';
+    let lastHistorySignature = '';
+
+    const COUNTRY_NAMES = {
+        'Казахстан': { ru: 'Казахстан', kk: 'Қазақстан', en: 'Kazakhstan' },
+        'Россия': { ru: 'Россия', kk: 'Ресей', en: 'Russia' },
+        'ОАЭ': { ru: 'ОАЭ', kk: 'Біріккен Араб Әмірліктері', en: 'United Arab Emirates' },
+        'Великобритания': { ru: 'Великобритания', kk: 'Ұлыбритания', en: 'United Kingdom' },
+        'Япония': { ru: 'Япония', kk: 'Жапония', en: 'Japan' },
+        'Франция': { ru: 'Франция', kk: 'Франция', en: 'France' },
+        'США': { ru: 'США', kk: 'АҚШ', en: 'United States' },
+        'Турция': { ru: 'Турция', kk: 'Түркия', en: 'Turkiye' }
+    };
+
+    const CITY_ALIASES = {
+        'москва': 'Москва',
+        'moscow': 'Москва',
+        'london': 'London',
+        'лондон': 'London',
+        'алматы': 'Алматы',
+        'almaty': 'Алматы'
+    };
 
     function notificationsEnabled() {
         return localStorage.getItem(NOTIFICATIONS_ENABLED_KEY) === 'true';
@@ -136,8 +157,35 @@
 
     function addToHistory(locationName) {
         if (!locationName) return;
-        const history = readCityStorage(HISTORY_KEY).filter((name) => name !== locationName);
-        saveCityStorage(HISTORY_KEY, [locationName, ...history]);
+        const normalizedKey = locationName.trim().toLocaleLowerCase();
+        const canonicalName = CITY_ALIASES[normalizedKey] || locationName;
+        const history = readCityStorage(HISTORY_KEY).filter((name) => {
+            const nameKey = name.trim().toLocaleLower();
+            return (CITY_ALIASES[nameKey] || name) !== canonicalName;
+        });
+        saveCityStorage(HISTORY_KEY, [canonicalName, ...history]);
+    }
+
+    function getNextHourlyCodes(forecast) {
+        const times = forecast.hourly?.time;
+        const codes = forecast.hourly?.weather_code;
+        if (!Array.isArray(times) || !Array.isArray(codes) || !forecast.current?.time) return [];
+        const currentTime = forecast.current.time;
+        let start = times.findIndex((time) => time >= currentTime);
+        if (start < 0) start = times.findIndex((time) => time.startsWith(currentTime.slice(0, 13)));
+        if (start < 0) start = 0;
+        return codes.slice(start, start + 12);
+    }
+
+    function getLocalizedCountry(countryName) {
+        if (!countryName) return '';
+        const lang = core.getCurrentLang();
+        return COUNTRY_NAMES[countryName]?.[lang] || countryName;
+    }
+
+    function getDynamicWindWarningText(msg) {
+        const threshold = core.formatWind(35, core.getWindUnit(), core.getCurrentLang());
+        return msg.warningWindText.replace(/35\s*(?:км\/ч|km\/h|км\/сағ)/i, threshold);
     }
 
     function renderCityCollections() {
@@ -322,10 +370,10 @@
         const current = forecast.current;
         const gust = current.wind_gusts_10m;
         const temp = current.temperature_2m;
-        const nextCodes = (forecast.hourly?.weather_code || []).slice(0, 12);
+        const nextCodes = getNextHourlyCodes(forecast);
 
         if (Number.isFinite(gust) && gust >= 35) {
-            warnings.push({ type: 'wind', icon: 'fa-wind', title: msg.warningWindTitle, text: msg.warningWindText });
+            warnings.push({ type: 'wind', icon: 'fa-wind', title: msg.warningWindTitle, text: getDynamicWindWarningText(msg) });
         }
         if (nextCodes.some((code) => core.STORM_CODES.has(code))) {
             warnings.push({ type: 'storm', icon: 'fa-cloud-bolt', title: msg.warningStormTitle, text: msg.warningStormText });
@@ -392,7 +440,20 @@
     function renderWeather(state) {
         if (!state || !resultSection) return;
         lastWeatherState = state;
-        addToHistory(state.location.name);
+
+        if (state.location?.i18nKey) {
+            state.location.country = getLocalizedCountry(state.location.country);
+        } else if (state.location?.country) {
+            state.location.country = getLocalizedCountry(state.location.country);
+        }
+
+        const historySignature = Number.isFinite(state.location?.latitude) && Number.isFinite(state.location?.longitude)
+            ? `${state.location.latitude.toFixed(3)},${state.location.longitude.toFixed(3)}`
+            : state.location?.name || '';
+        if (historySignature && historySignature !== lastHistorySignature) {
+            addToHistory(state.location.name);
+            lastHistorySignature = historySignature;
+        }
         renderCityCollections();
 
         const lang = core.getCurrentLang();
@@ -725,6 +786,14 @@
 
         if (location.name && location.name !== msg.myLocation) {
             shareUrl.searchParams.set('city', location.name);
+            shareUrl.searchParams.set('lat', String(location.latitude));
+            shareUrl.searchParams.set('lon', String(location.longitude));
+            if (location.country) shareUrl.searchParams.set('country', location.country);
+        } else {
+            shareUrl.searchParams.delete('city');
+            shareUrl.searchParams.delete('lat');
+            shareUrl.searchParams.delete('lon');
+            shareUrl.searchParams.delete('country');
         }
 
         const place = location.country ? `${location.name}, ${location.country}` : location.name;
@@ -849,10 +918,10 @@
             if (lastWeatherState) {
                 const msgForWeather = core.getMessages();
                 const current = lastWeatherState.forecast.current;
-                const nextCodes = (lastWeatherState.forecast.hourly?.weather_code || []).slice(0, 12);
+                const nextCodes = getNextHourlyCodes(lastWeatherState.forecast);
                 const warnings = [];
                 if (Number.isFinite(current.wind_gusts_10m) && current.wind_gusts_10m >= 35) {
-                    warnings.push({ type: 'wind', title: msgForWeather.warningWindTitle, text: msgForWeather.warningWindText });
+                    warnings.push({ type: 'wind', title: msgForWeather.warningWindTitle, text: getDynamicWindWarningText(msgForWeather) });
                 }
                 if (nextCodes.some((code) => core.STORM_CODES.has(code))) {
                     warnings.push({ type: 'storm', title: msgForWeather.warningStormTitle, text: msgForWeather.warningStormText });
@@ -924,7 +993,7 @@
                     name: displayCity,
                     i18nKey: btn.dataset.i18n || '',
                     admin1: '',
-                    country: btn.dataset.country || '',
+                    country: getLocalizedCountry(btn.dataset.country || ''),
                     latitude: lat,
                     longitude: lon
                 });

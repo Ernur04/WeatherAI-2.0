@@ -153,7 +153,7 @@
             notificationsEnable: 'Хабарламаларды қосу',
             notificationsDisable: 'Хабарламалар қосулы',
             notificationsGranted: 'Ауа райы хабарламалары қосылды.',
-            notificationsDenied: 'Браузер хабарламаларды рұқсаттандырды. Сайт параметрлерінен рұқсат беріңіз.',
+            notificationsDenied: 'Браузер хабарламаларды тыйым салды. Сайт параметрлерінен рұқсат беріңіз.',
             notificationsUnsupported: 'Бұл браузер хабарламаларды қолдамайды.',
             exportNeedCity: 'Деректерді экспорттау үшін қаланы енгізіңіз немесе бағытты таңдаңыз.',
             exportSuccess: (ext) => `Файл (${ext.toUpperCase()}) сәтті жүктелді!`,

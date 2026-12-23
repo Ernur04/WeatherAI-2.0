@@ -91,7 +91,7 @@
             field: 'wind_speed_10m',
             colors: ['#52b788', '#c8d94c', '#f5cb4b', '#ef8b3a', '#d94a4a'],
             color: (value) => value <= 10 ? '#52b788' : value <= 25 ? '#c8d94c' : value <= 40 ? '#f5cb4b' : value <= 60 ? '#ef8b3a' : '#d94a4a',
-            format: (value) => `${Math.round(value)} ${getMessages().windUnit}`
+            format: (value) => window.weatherAICore.formatWind(value)
         },
         clouds: {
             field: 'cloud_cover',
@@ -222,6 +222,7 @@
     }
 
     async function refreshRainRadar() {
+        const requestId = ++layerRequestId;
         if (isOffline()) {
             showLayerStatus(getMessages().offline, true);
             return;
@@ -234,6 +235,7 @@
             const frames = data.radar?.past || [];
             const latest = frames[frames.length - 1];
             if (!latest?.path) throw new Error('RainViewer radar frame is missing');
+            if (activeLayer !== 'precipitation' || requestId !== layerRequestId) return;
 
             if (rainRadarLayer && map) map.removeLayer(rainRadarLayer);
             weatherOverlay.clearLayers();
@@ -241,6 +243,7 @@
                 `${data.host}${latest.path}/256/{z}/{x}/{y}/2/1_1.png`,
                 {
                     tileSize: 256,
+                    maxNativeZoom: 7,
                     opacity: 0.72,
                     zIndex: 5,
                     attribution: '&copy; <a href="https://www.rainviewer.com/">RainViewer</a>'
@@ -323,7 +326,7 @@
         popup.appendChild(title);
         appendPopupLine(popup, msg.temperature, window.weatherAICore.formatTemp(current.temperature_2m));
         appendPopupLine(popup, msg.precipitation, `${Number(current.precipitation).toFixed(1)} ${msg.mmUnit}`);
-        appendPopupLine(popup, msg.wind, `${Math.round(current.wind_speed_10m)} ${msg.windUnit}`);
+        appendPopupLine(popup, msg.wind, window.weatherAICore.formatWind(current.wind_speed_10m));
         appendPopupLine(popup, msg.clouds, `${Math.round(current.cloud_cover)}%`);
 
         window.L.popup()

@@ -92,6 +92,20 @@
 
         let precipIcon = 'fa-umbrella';
         let precipTip = texts.dryDay;
+        const hourly = state.forecast.hourly;
+        let futureRain = false;
+        if (Array.isArray(hourly?.time) && Array.isArray(hourly?.weather_code)) {
+            const start = hourly.time.findIndex((time) => time >= state.forecast.current.time);
+            if (start >= 0) {
+                for (let i = start; i < Math.min(start + 24, hourly.weather_code.length); i += 1) {
+                    const prob = hourly.precipitation_probability?.[i] || 0;
+                    if (prob >= 30 || core.RAIN_CODES.has(hourly.weather_code[i]) || core.SNOW_ICE_CODES.has(hourly.weather_code[i])) {
+                        futureRain = true;
+                        break;
+                    }
+                }
+            }
+        }
         if (core.STORM_CODES.has(code)) {
             precipIcon = 'fa-cloud-bolt';
             precipTip = texts.storm;
@@ -104,6 +118,9 @@
         } else if (core.FOG_CODES.has(code)) {
             precipIcon = 'fa-smog';
             precipTip = texts.fog;
+        } else if (futureRain) {
+            precipIcon = 'fa-cloud-rain';
+            precipTip = texts.rain;
         } else if (swing >= 10) {
             precipIcon = 'fa-temperature-half';
             precipTip = texts.swing;
@@ -228,13 +245,20 @@
         ];
 
         cards.forEach((card) => {
-            const hours = findBestHours(hourly, state.forecast.current.time);
+            const activityKey = card.icon === 'fa-person-running' ? 'run'
+                : card.icon === 'fa-person-walking' ? 'walk'
+                    : card.icon === 'fa-person-biking' ? 'bike'
+                        : card.icon === 'fa-fish-fins' ? 'fishing'
+                            : card.icon === 'fa-car' ? 'drive'
+                                : card.icon === 'fa-seedling' ? 'garden'
+                                    : 'weather';
+            const hours = findBestHours(hourly, state.forecast.current.time, activityKey);
             card.bestTime = hours;
         });
         return cards;
     }
 
-    function findBestHours(hourly, currentTime) {
+    function findBestHours(hourly, currentTime, activityKey = 'run') {
         if (!hourly?.time?.length || !currentTime) return '';
         const start = hourly.time.findIndex((t) => t >= `${currentTime.slice(0, 13)}:00`);
         if (start < 0) return '';
@@ -243,7 +267,14 @@
             const hour = Number(hourly.time[i].slice(11, 13));
             if (hour < 6 || hour > 21 || hourly.is_day?.[i] === 0) continue;
             const wind = hourly.wind_gusts_10m?.[i] || hourly.wind_speed_10m?.[i] || 0;
-            const score = (hourly.precipitation_probability?.[i] || 0) + wind * 0.5;
+            const rainProb = hourly.precipitation_probability?.[i] || 0;
+            const temperature = hourly.temperature_2m?.[i];
+            let score = rainProb + wind * 0.5;
+            if (activityKey === 'garden') score = rainProb * 2 + wind * 0.35;
+            if (activityKey === 'drive') score = rainProb * 1.5 + wind * 0.7;
+            if (activityKey === 'walk' || activityKey === 'run') {
+                if (Number.isFinite(temperature) && (temperature < 5 || temperature > 27)) score += 15;
+            }
             if (!best || score < best.score) best = { time: hourly.time[i].slice(11, 16), score };
         }
         return best ? best.time : '';
