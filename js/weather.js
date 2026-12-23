@@ -160,7 +160,7 @@
         const normalizedKey = locationName.trim().toLocaleLowerCase();
         const canonicalName = CITY_ALIASES[normalizedKey] || locationName;
         const history = readCityStorage(HISTORY_KEY).filter((name) => {
-            const nameKey = name.trim().toLocaleLower();
+            const nameKey = name.trim().toLocaleLowerCase();
             return (CITY_ALIASES[nameKey] || name) !== canonicalName;
         });
         saveCityStorage(HISTORY_KEY, [canonicalName, ...history]);
