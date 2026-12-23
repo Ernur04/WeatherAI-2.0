@@ -180,7 +180,13 @@
     function getLocalizedCountry(countryName) {
         if (!countryName) return '';
         const lang = core.getCurrentLang();
-        return COUNTRY_NAMES[countryName]?.[lang] || countryName;
+        let canonicalCountry = COUNTRY_NAMES[countryName] ? countryName : '';
+        if (!canonicalCountry) {
+            canonicalCountry = Object.keys(COUNTRY_NAMES).find((ruName) =>
+                Object.values(COUNTRY_NAMES[ruName]).includes(countryName)
+            ) || countryName;
+        }
+        return COUNTRY_NAMES[canonicalCountry]?.[lang] || countryName;
     }
 
     function getDynamicWindWarningText(msg) {
@@ -860,6 +866,9 @@
                 : (current + step + options.length) % options.length;
             options.forEach((option, index) => option.setAttribute('aria-selected', String(index === next)));
             options[next].focus();
+        } else if (event.key === 'Enter' && document.activeElement === cityInput) {
+            event.preventDefault();
+            options[0].click();
         } else if (event.key === 'Enter' && document.activeElement?.classList.contains('city-suggestion')) {
             event.preventDefault();
             document.activeElement.click();

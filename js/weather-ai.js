@@ -94,12 +94,17 @@
         let precipTip = texts.dryDay;
         const hourly = state.forecast.hourly;
         let futureRain = false;
+        let futureSnow = false;
         if (Array.isArray(hourly?.time) && Array.isArray(hourly?.weather_code)) {
             const start = hourly.time.findIndex((time) => time >= state.forecast.current.time);
             if (start >= 0) {
                 for (let i = start; i < Math.min(start + 24, hourly.weather_code.length); i += 1) {
                     const prob = hourly.precipitation_probability?.[i] || 0;
-                    if (prob >= 30 || core.RAIN_CODES.has(hourly.weather_code[i]) || core.SNOW_ICE_CODES.has(hourly.weather_code[i])) {
+                    if (core.SNOW_ICE_CODES.has(hourly.weather_code[i]) || (prob >= 30 && Number(hourly.temperature_2m?.[i]) <= 1)) {
+                        futureSnow = true;
+                        break;
+                    }
+                    if (prob >= 30 || core.RAIN_CODES.has(hourly.weather_code[i])) {
                         futureRain = true;
                         break;
                     }
@@ -118,6 +123,9 @@
         } else if (core.FOG_CODES.has(code)) {
             precipIcon = 'fa-smog';
             precipTip = texts.fog;
+        } else if (futureSnow) {
+            precipIcon = 'fa-snowflake';
+            precipTip = texts.snow;
         } else if (futureRain) {
             precipIcon = 'fa-cloud-rain';
             precipTip = texts.rain;
