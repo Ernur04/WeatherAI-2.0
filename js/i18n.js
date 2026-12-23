@@ -131,6 +131,7 @@
                 await new Promise((resolve, reject) => {
                     const script = document.createElement('script');
                     script.src = `${localesPath}${lang}.js`;
+                    script.type = 'module';
                     script.onload = resolve;
                     script.onerror = () => reject(new Error(`Не удалось загрузить локальный словарь: ${lang}`));
                     document.head.appendChild(script);

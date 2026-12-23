@@ -1,4 +1,4 @@
-const CACHE_NAME = 'weatherai-static-v17';
+const CACHE_NAME = 'weatherai-static-v18';
 const EXTERNAL_CACHE_NAME = 'weatherai-external-v1';
 const APP_SHELL = [
   './',
